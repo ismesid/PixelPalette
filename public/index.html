@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PixelPalette</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;700&family=Noto+Sans+TC:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <section id="page-home" class="page active">
+        <div class="container">
+            <h1 class="title">Pixel Palette</h1>
+            <p class="subtitle">Where creativity meets color, and every pixel becomes art.</p>
+            <button id="start-btn">Start</button>
+        </div>
+    </section>
+
+    <section id="page-select" class="page">
+        <div class="container">
+            <h1 class="title">Choose Your Palette</h1>
+            <div class="card-container">
+                <div class="card" data-width="400" data-height="500">
+                    <div class="ratio-box r-4-5"></div>
+                    <p class="card-text">4:5</p>
+                </div>
+                <div class="card" data-width="1600" data-height="900">
+                    <div class="ratio-box r-16-9"></div>
+                    <p class="card-text">16:9</p>
+                </div>
+                <div class="card" id="custom-card">
+                    <div class="ratio-box r-custom"></div>
+                    <p class="card-text">Custom</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="custom-modal" class="modal">
+            <div class="modal-content">
+                <h3>Enter Canvas Size (px)</h3>
+                <input type="number" id="custom-w" placeholder="Width">
+                <input type="number" id="custom-h" placeholder="Height">
+                <div class="modal-btns">
+                    <button id="modal-cancel">Cancel</button>
+                    <button id="modal-confirm">Confirm</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="page-canvas" class="page">
+        <div class="side-bar left-top" id="zoom-sidebar">
+            <span class="zoom-text">100%</span>
+            <input type="range" class="zoom-slider" min="10" max="200" value="100">
+            <div class="collapse-btn" id="zoom-collapse">‹</div>
+        </div>
+
+        <div class="history-bar" id="history-bar">
+            <button id="global-undo-btn" type="button">Undo</button>
+            <button id="global-redo-btn" type="button">Redo</button>
+            <button id="global-clean-btn" type="button">Clean</button>
+        </div>
+
+        <div class="side-bar left-bottom" id="layers-sidebar">
+            <div class="layers-list" id="layers-list"></div>
+            <button class="layers-add-btn" id="layers-add-btn">+</button>
+            <div class="collapse-btn" id="layers-collapse">‹</div>
+        </div>
+
+        <div id="canvas-viewport">
+            <div id="main-canvas" style="position: relative;"></div>
+        </div>
+
+        <div class="bottom-toolbar">
+            <div class="tool-icon active" id="tool-select">🖱️</div>
+            <div class="tool-icon" id="tool-brush">🖋️</div>
+            <div class="tool-icon" id="tool-watercolor">🖌️</div>
+            <div class="tool-icon" id="tool-bucket">🫗</div>
+            <div class="tool-icon" id="tool-eraser">🧼</div>
+            <div class="tool-icon" id="tool-text">T</div>
+            <div class="tool-icon" id="tool-shape-triangle">▲</div>
+            <div class="tool-icon" id="tool-shape-rect">■</div>
+            <div class="tool-icon" id="tool-shape-circle">●</div>
+            <div class="tool-icon" id="tool-save">💾</div>
+            <div class="tool-icon" id="tool-insert-image">🖼️</div>
+        </div>
+
+        <input type="file" id="image-upload-input" accept="image/*" hidden>
+
+        <div id="layer-panel" class="layer-panel hidden">
+            <label>Color</label>
+            <div class="color-picker">
+                <div class="color-btn" data-color="#000000"></div>
+                <div class="color-btn" data-color="#ffffff"></div>
+                <div class="color-btn" data-color="#ff4d4d"></div>
+                <div class="color-btn eyedropper">🎯</div>
+            </div>
+
+            <label>Opacity</label>
+            <input type="range" id="layer-opacity" min="0" max="100" value="100">
+            <span id="layer-opacity-text">100%</span>
+        </div>
+
+        <div id="brush-panel" class="brush-panel hidden">
+            <label id="brush-panel-title">Brush Color</label>
+            <div class="brush-color-picker" id="brush-color-picker">
+                <div class="brush-color-btn" data-color="#000000"></div>
+                <div class="brush-color-btn" data-color="#ffffff"></div>
+                <div class="brush-color-btn" data-color="#ff4d4d"></div>
+                <div class="brush-color-btn" data-color="#4d7cff"></div>
+                <div class="brush-color-btn" data-color="#34c759"></div>
+                <div class="brush-color-btn" data-color="#f4c542"></div>
+            </div>
+
+            <label id="brush-size-label">Brush Size</label>
+            <input type="range" id="brush-size" min="1" max="40" value="5">
+            <span id="brush-size-text">5px</span>
+
+            <label class="toggle-row" id="eraser-toggle-row">
+                <input type="checkbox" id="eraser-preserve-bg-toggle">
+                <span>只擦筆跡，不影響底色</span>
+            </label>
+        </div>
+
+        <div id="watercolor-panel" class="watercolor-panel hidden">
+            <label>Watercolor Color</label>
+            <div class="brush-color-picker" id="watercolor-color-picker">
+                <div class="brush-color-btn watercolor-color-btn" data-color="#000000"></div>
+                <div class="brush-color-btn watercolor-color-btn" data-color="#ffffff"></div>
+                <div class="brush-color-btn watercolor-color-btn" data-color="#ff4d4d"></div>
+                <div class="brush-color-btn watercolor-color-btn" data-color="#4d7cff"></div>
+                <div class="brush-color-btn watercolor-color-btn" data-color="#34c759"></div>
+                <div class="brush-color-btn watercolor-color-btn" data-color="#f4c542"></div>
+            </div>
+
+            <label>Watercolor Size</label>
+            <input type="range" id="watercolor-size" min="2" max="80" value="20">
+            <span id="watercolor-size-text">20px</span>
+
+            <label>Opacity</label>
+            <input type="range" id="watercolor-opacity" min="1" max="100" value="25">
+            <span id="watercolor-opacity-text">25%</span>
+
+            <label>Flow</label>
+            <input type="range" id="watercolor-flow" min="1" max="100" value="50">
+            <span id="watercolor-flow-text">50%</span>
+
+            <label>Wetness</label>
+            <input type="range" id="watercolor-wetness" min="0" max="100" value="55">
+            <span id="watercolor-wetness-text">55%</span>
+        </div>
+
+        <div id="bucket-panel" class="bucket-panel hidden">
+            <label>Fill Color</label>
+            <div class="brush-color-picker" id="bucket-color-picker">
+                <div class="brush-color-btn bucket-color-btn" data-color="#000000"></div>
+                <div class="brush-color-btn bucket-color-btn" data-color="#ffffff"></div>
+                <div class="brush-color-btn bucket-color-btn" data-color="#ff4d4d"></div>
+                <div class="brush-color-btn bucket-color-btn" data-color="#4d7cff"></div>
+                <div class="brush-color-btn bucket-color-btn" data-color="#34c759"></div>
+                <div class="brush-color-btn bucket-color-btn" data-color="#f4c542"></div>
+            </div>
+
+            <label>Tolerance</label>
+            <input type="range" id="bucket-tolerance" min="0" max="255" value="24">
+            <span id="bucket-tolerance-text">24</span>
+        </div>
+
+        <div id="text-panel" class="text-panel hidden">
+            <label>Font</label>
+            <select id="text-font">
+                <option value="'Montserrat', sans-serif">Montserrat</option>
+                <option value="'Noto Sans TC', sans-serif">Noto Sans TC</option>
+                <option value="'Roboto', sans-serif">Roboto</option>
+                <option value="'Great Vibes', cursive">Great Vibes</option>
+            </select>
+
+            <label>Text Size</label>
+            <input type="range" id="text-size" min="12" max="120" value="36">
+            <span id="text-size-text">36px</span>
+        </div>
+
+        <div id="shape-panel" class="shape-panel hidden">
+            <label>Shape Color</label>
+            <div class="brush-color-picker" id="shape-color-picker">
+                <div class="brush-color-btn shape-color-btn" data-color="#000000"></div>
+                <div class="brush-color-btn shape-color-btn" data-color="#ffffff"></div>
+                <div class="brush-color-btn shape-color-btn" data-color="#ff4d4d"></div>
+                <div class="brush-color-btn shape-color-btn" data-color="#4d7cff"></div>
+                <div class="brush-color-btn shape-color-btn" data-color="#34c759"></div>
+                <div class="brush-color-btn shape-color-btn" data-color="#f4c542"></div>
+            </div>
+
+            <label>Style</label>
+            <div class="shape-style-row">
+                <button id="shape-fill-btn" class="shape-style-btn active" type="button">填色</button>
+                <button id="shape-stroke-btn" class="shape-style-btn" type="button">空心</button>
+            </div>
+
+            <label>Stroke Width</label>
+            <input type="range" id="shape-stroke-width" min="1" max="30" value="4">
+            <span id="shape-stroke-width-text">4px</span>
+        </div>
+    </section>
+
+    <script src="app.js"></script>
+</body>
+</html>
